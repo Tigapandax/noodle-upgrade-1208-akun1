@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 // One packet, one genius upgrade: one vivid sentence, at most 180 characters.
 const ENTRY =
-  "Swirl a spoon of black garlic oil through the finished noodles so the broth turns smoky amber, the strands gloss and slip, and roasted garlic perfumes every springy, slurped bite.";
+  "Finish the noodles with a spoon of black garlic oil: the broth turns smoky amber, strands gloss and slip, and roasted garlic perfumes every springy, slurped bite.";
 const MAX = 180;
 
 function validate(s: string): void {
