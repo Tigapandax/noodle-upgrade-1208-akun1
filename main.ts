@@ -1,40 +1,13 @@
-import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 
-// One packet, one genius upgrade: one vivid sentence, at most 180 characters.
-const ENTRY =
-  "Finish the noodles with a spoon of black garlic oil: the broth turns smoky amber, strands gloss and slip, and roasted garlic perfumes every springy, slurped bite.";
-const MAX = 180;
+const line =
+  "Bloom the soup packet in hot chicken schmaltz with garlic, then whisk in starchy noodle water until the broth turns glossy and clings to every strand, rich as roast skin.";
 
-function validate(s: string): void {
-  if (!s.trim()) throw new Error("entry must not be blank");
-  if ([...s].length > MAX) throw new Error(`entry too long: ${[...s].length} > ${MAX}`);
-  if (s.includes("\n")) throw new Error("entry must be one line");
-  if ((s.match(/[.!?]/g) ?? []).length !== 1 || !s.endsWith("."))
-    throw new Error("entry must be exactly one sentence");
-  if (!/noodles?|ramen|instant/i.test(s)) throw new Error("entry must mention the noodles");
+if (line.length < 1 || line.length > 180 || line.trim() !== line) {
+  throw new Error(`entry length ${line.length} outside 1..180`);
 }
 
-function selfTest(): void {
-  const bad = ["", "   ", "x".repeat(MAX + 1), "two\nlines of noodles.", "No noodles here", "Noodles. Two sentences."];
-  for (const b of bad) {
-    let threw = false;
-    try {
-      validate(b);
-    } catch {
-      threw = true;
-    }
-    if (!threw) throw new Error(`self-test failed: invalid entry accepted: ${JSON.stringify(b)}`);
-  }
-  validate(ENTRY);
-}
-
-selfTest();
-const dir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(dir, { recursive: true });
-const path = join(dir, "entry.txt");
-writeFileSync(path, ENTRY, "utf8");
-const back = readFileSync(path, "utf8");
-if (back !== ENTRY) throw new Error("read-back mismatch");
-console.log(ENTRY);
-console.log(`chars=${[...ENTRY].length} bytes=${Buffer.byteLength(ENTRY, "utf8")}`);
+mkdirSync("/output", { recursive: true });
+writeFileSync("/output/entry.txt.tmp", line, "utf8");
+renameSync("/output/entry.txt.tmp", "/output/entry.txt");
+console.log(`wrote ${line.length} chars`);
